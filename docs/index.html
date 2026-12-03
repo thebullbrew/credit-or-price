@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Credit or Price Verdict — Seller Credit vs Price Cut</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#090909">
+<link rel="icon" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--bg:#090909;--surface:#111111;--text:#F6F1E3;--accent:#D4AF37;--accent2:#7A5C1E;--muted:#B8B09A;--line:#3A3018}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-size:.72rem;text-align:center}
+h1{font-size:clamp(2.2rem,6vw,4rem);text-align:center;margin:.2em 0 .1em;line-height:1.05}
+.sub{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 22px;font-style:italic}
+.rule{height:6px;background:linear-gradient(90deg,transparent,var(--accent),transparent);margin:18px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:3px solid var(--accent);padding:20px;position:relative}
+.card::before,.card::after{content:"✦";position:absolute;color:var(--accent);font-size:14px}
+.card::before{top:6px;left:8px}.card::after{bottom:6px;right:8px}
+label{display:block;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+input,select{width:100%;padding:10px;background:#000;color:var(--text);border:1px solid var(--line);font-family:inherit;font-size:1rem}
+.hero{font-size:clamp(2.4rem,7vw,4.2rem);color:var(--accent);text-align:center;line-height:1;margin:8px 0}
+.seal{display:inline-block;border:3px solid var(--accent);border-radius:50%;padding:18px 14px;width:150px;height:150px;text-align:center;vertical-align:middle;background:radial-gradient(circle,#221a05,#111)}
+.seal b{font-size:1.05rem;color:var(--accent);display:block;line-height:1.2;margin-top:28px}
+.btn{background:linear-gradient(180deg,#E8C95A,var(--accent));color:#000;border:none;padding:12px 18px;font-family:inherit;font-weight:bold;cursor:pointer;letter-spacing:.06em}
+.btn2{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:11px 16px;cursor:pointer;font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.bar{display:flex;height:26px;overflow:hidden;border:1px solid var(--accent);margin:10px 0}.bar div{height:100%}
+.small{font-size:.88rem;color:var(--muted)} .presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:#000;padding:12px;border:1px solid var(--line)}.kpi b{color:var(--accent);font-size:1.3rem;display:block}
+</style></head><body><div class="wrap">
+<div class="eyebrow">Daily Tool · For Homebuyers Under Negotiation</div>
+<h1>The Credit or Price Verdict</h1>
+<p class="sub">A $10,000 seller credit and a $10,000 price cut are not the same money. One puts cash in your hand at closing. The other shrinks your loan, tax and insurance for as long as you own the house. This judge prices both — honestly.</p>
+<div class="rule"></div>
+<div class="presets" id="presets"></div>
+<div class="grid">
+<div class="card"><h2>The Deal</h2>
+<label>Purchase price ($)</label><input id="price" type="number" value="450000">
+<label>Down payment (%)</label><input id="downPct" type="number" value="10" step="0.5">
+<label>Mortgage rate (%)</label><input id="rate" type="number" value="6.75" step="0.05">
+<label>Term (years)</label><input id="term" type="number" value="30">
+<label>The offer on the table — amount ($)</label><input id="amount" type="number" value="10000">
+<label>Closing costs before credit ($)</label><input id="closing" type="number" value="12000">
+<label>Cash you have for closing + reserves ($)</label><input id="cash" type="number" value="65000">
+<label>Property tax rate (% / yr)</label><input id="taxRate" type="number" value="1.1" step="0.05">
+<label>Home insurance ($ / yr)</label><input id="ins" type="number" value="2400">
+<label>Years you expect to stay</label><input id="hold" type="number" value="7">
+<label>What leftover cash could earn (% / yr)</label><input id="opp" type="number" value="5" step="0.25">
+</div>
+<div class="card"><h2>The Verdict</h2>
+<div style="text-align:center"><div class="seal"><b id="seal">—</b></div></div>
+<div class="hero" id="hero">$0</div>
+<p style="text-align:center" id="heroLabel">net advantage over your hold</p>
+<p id="verdictText"></p>
+<div class="kpis">
+<div class="kpi"><span class="small">Price cut saves / mo (P&amp;I + tax + ins)</span><b id="kMonthly">$0</b></div>
+<div class="kpi"><span class="small">Break-even hold</span><b id="kBE">—</b></div>
+<div class="kpi"><span class="small">Cash needed — take credit</span><b id="kCashCredit">$0</b></div>
+<div class="kpi"><span class="small">Cash needed — cut price</span><b id="kCashCut">$0</b></div>
+<div class="kpi"><span class="small">Interest saved over hold (cut)</span><b id="kInt">$0</b></div>
+<div class="kpi"><span class="small">Reserves left — credit path</span><b id="kRes">$0</b></div>
+</div>
+<div class="small">Where the price-cut advantage comes from over your hold:</div>
+<div class="bar"><div id="barPI" style="background:#D4AF37"></div><div id="barTax" style="background:#7A5C1E"></div><div id="barEq" style="background:#F6F1E3"></div></div>
+<p class="small" id="barLegend"></p>
+</div></div>
+<div class="card" style="margin-top:16px"><h2>Hold longer, cut wins bigger — the table</h2><div style="overflow:auto"><table id="sens"><thead><tr><th>Stay</th><th>Credit path net*</th><th>Price-cut path net*</th><th>Winner by</th></tr></thead><tbody></tbody></table></div>
+<p class="small">*Net = total housing debt cost over the stay minus equity built, with leftover cash grown at your opportunity rate. Lower is better. Credit is capped at actual closing costs — a lender will not hand you the excess as cash, and excess credit is wasted.</p>
+<p class="small"><strong>The plain rule:</strong> Short stay or tight cash? Take the credit. Long stay and cash to spare? Cut the price — you stop paying interest, tax and insurance on money you never needed to borrow. Never take a credit bigger than your closing costs.</p></div>
+<div class="card" style="margin-top:16px"><h2>Save &amp; Share</h2>
+<label>Scenario name</label><input id="saveName" type="text" placeholder="e.g. Maple St — credit vs cut">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="saveBtn">Save scenario</button><button class="btn2" id="copyBtn">Copy summary</button></div>
+<div id="saved" style="margin-top:12px"></div></div>
+<p class="small" style="text-align:center;margin-top:20px">Educational math, not financial advice. Tax assessed value may not fall with price in every jurisdiction — check yours.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);const fmt=n=>{const s=n<0?'-':'';return s+'$'+Math.abs(Math.round(n)).toLocaleString()};
+function pmt(P,apr,yrs){const r=apr/100/12,n=yrs*12;if(r===0)return P/n;const f=Math.pow(1+r,n);return P*r*f/(f-1)}
+function bal(P,apr,yrs,months){const r=apr/100/12;if(r===0)return Math.max(0,P-pmt(P,apr,yrs)*months);const m=pmt(P,apr,yrs);return P*Math.pow(1+r,months)-m*((Math.pow(1+r,months)-1)/r)}
+function calc(holdOverride){
+ const price=+$('price').value||0,downPct=(+$('downPct').value||0)/100,rate=+$('rate').value||0,term=+$('term').value||30;
+ const amount=+$('amount').value||0,closing=+$('closing').value||0,cash=+$('cash').value||0;
+ const taxRate=(+$('taxRate').value||0)/100,ins=+$('ins').value||0,hold=holdOverride||(+$('hold').value||7),opp=(+$('opp').value||0)/100;
+ const creditUsed=Math.min(amount,closing);
+ // Credit path: price unchanged, closing reduced
+ const loanA=price*(1-downPct),downA=price*downPct,cashA=downA+closing-creditUsed;
+ const mA=pmt(loanA,rate,term),taxA=price*taxRate/12,insA=ins/12;
+ // Cut path: price reduced by amount, full closing
+ const priceB=price-amount,loanB=priceB*(1-downPct),downB=priceB*downPct,cashB=downB+closing;
+ const mB=pmt(loanB,rate,term),taxB=priceB*taxRate/12,insB=ins*(priceB/price)/12;
+ const months=Math.min(hold*12,term*12);
+ const paidA=(mA+taxA+insA)*months,paidB=(mB+taxB+insB)*months;
+ const balA=bal(loanA,rate,term,months),balB=bal(loanB,rate,term,months);
+ const eqA=price-balA,eqB=priceB-balB; // equity ignoring appreciation (same house)
+ const leftA=Math.max(0,cash-cashA),leftB=Math.max(0,cash-cashB);
+ const grow=Math.pow(1+opp,hold);
+ const netCostA=paidA-eqA-leftA*grow, netCostB=paidB-eqB-leftB*grow;
+ const advantage=netCostA-netCostB; // positive = cut wins
+ // break-even: scan months
+ let be=null;for(let mo=6;mo<=360;mo+=6){const h=mo/12;const r=calcHold(h);if(r.adv>0){be=mo;break}}
+ function calcHold(h){const mm=Math.min(h*12,term*12);const pA=(mA+taxA+insA)*mm,pB=(mB+taxB+insB)*mm;const bA=bal(loanA,rate,term,mm),bB=bal(loanB,rate,term,mm);const eA=price-bA,eB=priceB-bB;const lA=Math.max(0,cash-cashA)*Math.pow(1+opp,h),lB=Math.max(0,cash-cashB)*Math.pow(1+opp,h);return{adv:(pA-eA-lA)-(pB-eB-lB)}}
+ const intSaved=(mA*months-(loanA-balA))-(mB*months-(loanB-balB));
+ return{advantage,netCostA,netCostB,mA,mB,taxA,taxB,insA,insB,cashA,cashB,leftA,leftB,creditUsed,be,intSaved,monthlySave:(mA+taxA+insA)-(mB+taxB+insB),paidA,paidB,eqA,eqB};
+}
+function render(){
+ const r=calc();const hold=+$('hold').value||7;
+ $('hero').textContent=fmt(Math.abs(r.advantage));
+ $('heroLabel').textContent=(r.advantage>=0?'price cut wins by this much over ':'seller credit wins by this much over ')+hold+' years';
+ let seal,txt;
+ const cashCrunch=r.cashB>+$('cash').value;
+ if(cashCrunch){seal='CASH CRUNCH';txt='You cannot cover closing on the price-cut path with the cash you listed. The credit is not a preference here — it is what gets you to the table. Take the credit, or cut a smaller amount.'}
+ else if(Math.abs(r.advantage)<750){seal='CLOSE CALL';txt='Within $750 either way — this is a coin flip on math alone. Decide on cash comfort: the credit leaves more in the bank on day one.'}
+ else if(r.advantage>0){seal='CUT THE PRICE';txt='The price cut wins. You stop borrowing, and stop paying tax and insurance, on $'+(+$('amount').value).toLocaleString()+' you never needed — and that saving compounds every month you stay.'}
+ else{seal='TAKE THE CREDIT';txt='The credit wins on your timeline. A price cut needs years to pay you back; cash at closing pays you today. Do not trade real dollars now for pennies a month you may never collect.'}
+ if(r.creditUsed<(+$('amount').value||0)&&seal!=='CASH CRUNCH'){txt+=' Warning: $'+Math.round((+$('amount').value)-r.creditUsed).toLocaleString()+' of that credit exceeds your closing costs and would be wasted — credits cannot be paid out as cash.'}
+ $('seal').textContent=seal;$('verdictText').textContent=txt;
+ $('kMonthly').textContent=fmt(r.monthlySave)+'/mo';$('kBE').textContent=r.be?(r.be/12).toFixed(1)+' yrs':'Never in 30 yrs';
+ $('kCashCredit').textContent=fmt(r.cashA);$('kCashCut').textContent=fmt(r.cashB);$('kInt').textContent=fmt(r.intSaved);$('kRes').textContent=fmt(r.leftA);
+ const piPart=Math.max(0,(r.mA-r.mB)*Math.min(hold*12,360)),taxPart=Math.max(0,((r.taxA+r.insA)-(r.taxB+r.insB))*Math.min(hold*12,360)),eqPart=Math.max(0,r.advantage-piPart-taxPart);
+ const tot=Math.max(1,piPart+taxPart+eqPart);$('barPI').style.width=(piPart/tot*100)+'%';$('barTax').style.width=(taxPart/tot*100)+'%';$('barEq').style.width=(eqPart/tot*100)+'%';
+ $('barLegend').textContent='Gold: lower payment · Bronze: lower tax + insurance · Ivory: equity & invested-cash edge.';
+ const tb=document.querySelector('#sens tbody');tb.innerHTML='';
+ [1,3,5,7,10,15].forEach(h=>{const s=calc(h);const tr=document.createElement('tr');tr.innerHTML='<td>'+h+' yrs</td><td>'+fmt(s.netCostA)+'</td><td>'+fmt(s.netCostB)+'</td><td>'+(s.advantage>=0?'Cut by ':'Credit by ')+fmt(Math.abs(s.advantage))+'</td>';tb.appendChild(tr)});
+ window._last={seal,r};
+}
+const presets=[{n:'First-Time, Tight Cash',v:{price:380000,downPct:5,rate:6.9,term:30,amount:8000,closing:10500,cash:32000,taxRate:1.0,ins:2100,hold:5,opp:5}},{n:'Long-Haul Family Buy',v:{price:450000,downPct:10,rate:6.75,term:30,amount:10000,closing:12000,cash:65000,taxRate:1.1,ins:2400,hold:7,opp:5}},{n:'Investor, 15-Yr Hold',v:{price:320000,downPct:25,rate:7.25,term:30,amount:12000,closing:9000,cash:110000,taxRate:1.3,ins:1800,hold:15,opp:7}}];
+presets.forEach(p=>{const b=document.createElement('button');b.className='btn2';b.textContent=p.n;b.onclick=()=>{Object.entries(p.v).forEach(([k,v])=>{$(k).value=v});render()};$('presets').appendChild(b)});
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',render));
+$('saveBtn').onclick=()=>{const name=$('saveName').value||'Untitled';const all=JSON.parse(localStorage.getItem('cop_cases')||'[]');const data={};document.querySelectorAll('input[id]').forEach(i=>{if(i.id!=='saveName')data[i.id]=i.value});all.push({name,data});localStorage.setItem('cop_cases',JSON.stringify(all));showSaved()};
+function showSaved(){const all=JSON.parse(localStorage.getItem('cop_cases')||'[]');$('saved').innerHTML=all.map((s,i)=>'<div class="small">'+s.name+' <button class="btn2" data-i="'+i+'">Load</button></div>').join('');$('saved').querySelectorAll('button').forEach(b=>b.onclick=()=>{Object.entries(all[+b.dataset.i].data).forEach(([k,v])=>{if($(k))$(k).value=v});render()})}
+$('copyBtn').onclick=()=>{const{seal,r}=window._last;const t='Credit or Price Verdict: '+seal+' — advantage '+fmt(Math.abs(r.advantage))+' over '+$('hold').value+' yrs. Price cut saves '+fmt(r.monthlySave)+'/mo; break-even '+(r.be?(r.be/12).toFixed(1)+' yrs':'never')+'. Cash needed: credit '+fmt(r.cashA)+' vs cut '+fmt(r.cashB)+'.';navigator.clipboard&&navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied ✓';setTimeout(()=>$('copyBtn').textContent='Copy summary',1500)};
+showSaved();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
